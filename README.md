@@ -4,10 +4,10 @@ A desktop application (WinForms, .NET 8) for managing a small store: catalog of 
 
 ## Screenshots
 
-· ![Login screen](docs/screenshots/login.png)
-· ![Product list](docs/screenshots/produse.png)
-· ![Shopping cart](docs/screenshots/cos.png)
-· ![Barcode generation](docs/screenshots/cod-bare.png)
+![Login screen](docs/screenshots/login.png)
+![Product list](docs/screenshots/produse.png)
+![Shopping cart](docs/screenshots/cos.png)
+![Barcode generation](docs/screenshots/cod-bare.png)
 
 ## Features
 
