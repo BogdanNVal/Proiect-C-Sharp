@@ -1,124 +1,85 @@
-# Magazin — Aplicatie desktop de gestiune (C#, WinForms)
+Store — Desktop Inventory Management Application (C#, WinForms)
 
-Aplicatie desktop (WinForms, .NET 8) pentru gestionarea unui mic magazin:
-catalog de produse alimentare/nealimentare, cos de cumparaturi, facturare in
-PDF, conturi de utilizator si generare/scanare de coduri de bare.
+A desktop application (WinForms, .NET 8) for managing a small store: catalog of food/non-food products, shopping cart, PDF invoicing, user accounts, and barcode generation/scanning.
 
-## Screenshot-uri
+## Screenshots
 
-![Ecran de login](docs/screenshots/login.png)
-![Lista de produse](docs/screenshots/produse.png)
-![Cos de cumparaturi](docs/screenshots/cos.png)
-![Generare cod de bare](docs/screenshots/cod-bare.png)
+· ![Login screen](docs/screenshots/login.png)
+· ![Product list](docs/screenshots/produse.png)
+· ![Shopping cart](docs/screenshots/cos.png)
+· ![Barcode generation](docs/screenshots/cod-bare.png)
 
-## Functionalitati
+## Features
 
-- **Autentificare**: login cu cont existent sau creare cont nou (rol
-  implicit "user"); admin-ul are drepturi suplimentare de gestiune produse.
-- **Catalog de produse**: produse alimentare si nealimentare, fiecare cu
-  cantitate in stoc si valabilitate/garantie proprie.
-- **Lista initiala de produse**: la prima pornire se adauga automat cateva
-  produse exemplu. Acestea se adauga o singura data in viata bazei de date
-  (chiar daca le stergi ulterior pe toate, nu se mai reintroduc).
-- **Cos de cumparaturi**: adaugare si eliminare produse, cu limitare
-  automata la stocul real disponibil (tine cont si de ce ai deja in cos).
-- **Finalizare comanda**: la plasarea comenzii, stocul din baza de date
-  scade cu cantitatea comandata; produsele care raman fara stoc (cantitate
-  0) sunt eliminate automat din lista.
-- **Factura PDF**: se poate salva o factura in format PDF pentru comanda
-  curenta.
-- **Cont de administrator**: poate adauga si sterge produse din catalog.
-- **Cod de bare**: generare si salvare cod de bare (EAN-8 sau EAN-13)
-  pentru un produs selectat; scanare/citire a unei imagini importate.
-- **Iesire din cont**: revine la ecranul de login fara sa inchida
-  aplicatia; avertizeaza daca mai ai produse necomandate in cos.
+- **Authentication**: log in with an existing account or create a new one (default role "user"); the admin account has additional product management rights.
+- **Product catalog**: food and non-food products, each with its own stock quantity and expiration date/warranty.
+- **Initial product list**: a few sample products are added automatically on first launch. These are added only once in the database's lifetime (even if you later delete them all, they won't be re-added).
+- **Shopping cart**: add and remove products, with automatic limiting to the actual available stock (also accounting for what's already in the cart).
+- **Order completion**: when an order is placed, the stock in the database decreases by the ordered quantity; products left with zero stock are automatically removed from the list.
+- **PDF invoice**: an invoice for the current order can be saved as a PDF.
+- **Administrator account**: can add and remove products from the catalog.
+- **Barcode**: generate and save a barcode (EAN-8 or EAN-13) for a selected product; scan/read an imported image.
+- **Log out**: returns to the login screen without closing the application; warns if there are still unordered products in the cart.
 
-## Limitare cunoscuta: scanarea codurilor EAN-13
+## Known limitation: EAN-13 scanning
 
-Codurile EAN-13 pot fi **generate si salvate** ca imagine (tab "Produse" ->
-alege produsul -> "EAN-13" -> "Salveaza"), insa **scanarea/citirea lor
-inapoi din tab-ul "Cod bare" nu functioneaza corect** in acest moment.
+EAN-13 codes can be generated and saved as an image ("Products" tab → select product → "EAN-13" → "Save"), but reading/scanning them back in from the "Barcode" tab does not currently work correctly.
 
-Scanarea functioneaza fiabil doar pentru coduri **EAN-8**: genereaza-le,
-salveaza-le din tab-ul "Produse", apoi importa-le si scaneaza-le din tab-ul
-"Cod bare".
+Scanning works reliably only for EAN-8 codes: generate them, save them from the "Products" tab, then import and scan them from the "Barcode" tab.
 
-## Stack tehnic
+## Tech stack
 
-- C# / .NET 8 (`net8.0-windows`), WinForms (`UseWindowsForms`)
-- Proiect Visual Studio (`.sln` / `.csproj`)
-- Baza de date: SQL Server, acces prin `System.Data.SqlClient`; schema
-  (`users`, `produse`, `app_settings`) creata automat la prima pornire
-- Generare PDF: `itext` / `itext7` (facturi)
-- Cod de bare: encodare/decodare EAN-8 si EAN-13 scrisa manual (fara
-  librarie externa), randata direct pe un `PictureBox`
+- C# / .NET 8 (net8.0-windows), WinForms (UseWindowsForms)
+- Visual Studio project (.sln / .csproj)
+- Database: SQL Server, accessed via System.Data.SqlClient; schema (users, products, app_settings) created automatically on first launch
+- PDF generation: iText / iText7 (invoices)
+- Barcode: EAN-8 and EAN-13 encoding/decoding written manually (no external library), rendered directly onto a PictureBox
 
-## Rulare locala
+## Running locally
 
-1. Deschide `WinFormsApp1.sln` in Visual Studio 2022 (necesita .NET 8 SDK
-   si componenta de dezvoltare desktop .NET).
-2. Asigura-te ca ai un server SQL Server local accesibil (vezi mai jos).
-3. Build & Run (F5). La prima pornire se creeaza automat baza de date,
-   tabelele, produsele exemplu si un cont implicit de administrator.
+1. Open `WinFormsApp1.sln` in Visual Studio 2022 (requires the .NET 8 SDK and the .NET desktop development workload).
+2. Make sure you have a local SQL Server instance accessible (see below).
+3. Build & Run (F5). On first launch, the database, tables, sample products, and a default administrator account are created automatically.
 
-### Configurare baza de date
+## Database configuration
 
-Aplicatia se conecteaza implicit la un server SQL Server local:
+By default, the application connects to a local SQL Server instance:
 
 ```
 Data Source=localhost\SQLEXPRESS;Initial Catalog=test;Integrated Security=True;Encrypt=False
 ```
 
-Pentru a folosi alt server, modifica valorile `MasterConnectionString` si
-`ConnectionString` din `DbInitializer.cs`.
+To use a different server, update the `MasterConnectionString` and `ConnectionString` values in `DbInitializer.cs`.
 
-## Decizii tehnice de retinut
+## Technical decisions worth noting
 
-- **Seed-ul de produse foloseste un flag persistent** (`app_settings`), nu
-  numarul curent de produse din tabel — altfel, stergerea manuala a tuturor
-  produselor ar declansa din nou adaugarea listei exemplu la urmatoarea
-  pornire.
-- **Stocul din cos e verificat contra stocului real - ce e deja in cos**,
-  atat la populare dropdown-ului de cantitate, cat si defensiv la click pe
-  "Adauga in cos" — previne adaugarea unei cantitati mai mari decat exista
-  in stoc.
-- **La finalizarea comenzii, produsele ramase cu cantitate 0 sunt sterse**
-  din tabelul `produse` (nu doar actualizate la 0), intr-un singur
-  `UPDATE` + `DELETE` batched pe acelasi cod de produs.
-- **Contul creat din "Creeaza cont nou" primeste mereu rolul "user"**,
-  indiferent de ce s-ar trimite din formular — rolul nu e un camp editabil
-  in UI, e fortat direct in interogarea SQL.
-- **Generarea codurilor de bare deseneaza bare direct pe un `PictureBox`**
-  (fara librarie externa), iar salvarea foloseste `DrawToBitmap` pe acel
-  control — orice decoratie vizuala adaugata pe controlul respectiv
-  (bordura, padding) se salveaza si ea in imagine si poate desincroniza
-  citirea ulterioara, care presupune pixeli aliniati exact la (0,0).
-- **Logout vs. inchiderea aplicatiei**: fereastra principala (`Form1`) e
-  ascunsa, nu inchisa, la login; `Form2` seteaza un flag `LoggedOut` inainte
-  sa se inchida singura la logout, ca `Form1` sa stie sa se redeschida in
-  loc sa inchida toata aplicatia (comportament diferit fata de inchiderea
-  directa a ferestrei principale, care chiar opreste aplicatia).
+- The product seeding uses a persistent flag (`app_settings`) rather than the current row count in the table — otherwise, manually deleting all products would trigger the sample list to be re-added on the next startup.
+- Cart stock is validated against actual stock minus what's already in the cart, both when populating the quantity dropdown and defensively on "Add to cart" click — this prevents adding a quantity larger than what's in stock.
+- When an order is completed, products left with zero quantity are deleted from the `products` table (not just updated to 0), in a single batched UPDATE + DELETE per product code.
+- An account created via "Create new account" always receives the "user" role, regardless of what the form might send — the role isn't an editable field in the UI, it's enforced directly in the SQL query.
+- Barcode generation draws bars directly onto a PictureBox (no external library), and saving uses `DrawToBitmap` on that control — any visual decoration added to that control (border, padding) gets saved into the image too and can desync later reading, which assumes pixels aligned exactly to (0,0).
+- Logout vs. closing the application: the main window (`Form1`) is hidden, not closed, on login; `Form2` sets a `LoggedOut` flag before closing itself on logout, so that `Form1` knows to reopen instead of shutting down the whole application (different behavior from closing the main window directly, which does stop the application).
 
-## Structura proiectului
+## Project structure
 
 ```
 PROIECT C#/
   README.md
   WinFormsApp1/
-    WinFormsApp1.sln                 -> solutia Visual Studio
+    WinFormsApp1.sln                 -> Visual Studio solution
     WinFormsApp1/
-      Program.cs                     -> Main() -> porneste Form1
-      Form1.cs / Form1.Designer.cs   -> ecranul de login
-      RegisterForm.cs                -> creare cont nou (rol "user")
-      Form2.cs / Form2.Designer.cs   -> fereastra principala: produse,
-                                         cos de cumparaturi, cod de bare
-      AddProductForm.cs              -> adaugare produs nou (admin)
-      DbInitializer.cs               -> creare baza de date/tabele + seed
-      Stocuri.cs                     -> citire/actualizare stoc din DB
+      Program.cs                     -> Main() -> starts Form1
+      Form1.cs / Form1.Designer.cs   -> login screen
+      RegisterForm.cs                -> new account creation (role "user")
+      Form2.cs / Form2.Designer.cs   -> main window: products,
+                                         shopping cart, barcode
+      AddProductForm.cs              -> add new product (admin)
+      DbInitializer.cs               -> database/table creation + seeding
+      Stocuri.cs                     -> read/update stock from DB
       Produse.cs                     -> Produs, Produs_alimentar,
                                          Produs_nealimentar, cod_bare
-                                         (encodare/decodare EAN-8/EAN-13)
-      User.cs                        -> Client (userul logat + cosul lui)
-      Factura.cs                     -> generare factura PDF (iText)
-      WinFormsApp1.csproj(.user)     -> configurarea proiectului
+                                         (EAN-8/EAN-13 encoding/decoding)
+      User.cs                        -> Client (logged-in user + their cart)
+      Factura.cs                     -> PDF invoice generation (iText)
+      WinFormsApp1.csproj(.user)     -> project configuration
 ```
